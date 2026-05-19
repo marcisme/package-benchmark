@@ -9,23 +9,23 @@ struct PluginFactory: BuildToolPlugin {
     {
         guard let target = target as? SwiftSourceModuleTarget else { return [] }
         guard target.kind == .executable else { return [] }
-        let path = target.directory.removingLastComponent()
-        guard path.lastComponent == "Benchmarks" else { return [] }
+        let path = target.directoryURL.deletingLastPathComponent()
+        guard path.lastPathComponent == "Benchmarks" else { return [] }
 
         let tool = try context.tool(named: "BenchmarkBoilerplateGenerator")
-        let outputDirectory = context.pluginWorkDirectory
-        let swiftFile = outputDirectory.appending("__BenchmarkBoilerplate.swift")
-        let inputFiles = target.sourceFiles.filter { $0.path.extension == "swift" }.map(\.path)
-        let outputFiles: [Path] = [swiftFile]
+        let outputDirectory = context.pluginWorkDirectoryURL
+        let swiftFile = outputDirectory.appendingPathComponent("__BenchmarkBoilerplate.swift")
+        let inputFiles = target.sourceFiles.filter { $0.url.pathExtension == "swift" }.map(\.url)
+        let outputFiles = [swiftFile]
 
         let commandArgs: [String] = [
             "--target", target.name,
-            "--output", swiftFile.string,
+            "--output", swiftFile.path,
         ]
 
         let command: Command = .buildCommand(
             displayName: "Generating plugin support files",
-            executable: tool.path,
+            executable: tool.url,
             arguments: commandArgs,
             inputFiles: inputFiles,
             outputFiles: outputFiles
